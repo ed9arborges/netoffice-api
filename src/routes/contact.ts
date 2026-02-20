@@ -1,7 +1,7 @@
 import express, { Router, Request, Response } from "express"
-import { sendContactEmail } from "../services/emailService.js"
+import { sendContactEmail } from "../services/postService.js"
 import { ApiResponse } from "../types/index.js"
-import { contactSchema, type ContactData } from "../validation/contactSchema.js"
+import { contactSchema, type ContactData } from "../validation/postSchema.js"
 const router: Router = express.Router()
 
 /**
