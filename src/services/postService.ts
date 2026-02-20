@@ -1,7 +1,9 @@
-import { PrismaClient } from '@prisma/client'
-import { CreatePostInput, UpdatePostInput, ListPostsQuery } from '../validation/postSchema.js'
-
-const prisma = new PrismaClient()
+import { prisma } from "../lib/prisma.js"
+import {
+  CreatePostInput,
+  UpdatePostInput,
+  ListPostsQuery,
+} from "../validation/postSchema.js"
 
 /**
  * Get all posts with pagination
@@ -15,7 +17,7 @@ export async function getPosts(query: ListPostsQuery) {
       where: whereClause,
       skip,
       take,
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     }),
     prisma.post.count({ where: whereClause }),
   ])

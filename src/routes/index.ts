@@ -1,5 +1,5 @@
 import { Router, Request, Response } from "express"
-import contactRoutes from "./contact.js"
+import blogRoutes from "./blog.js"
 
 const router = Router()
 
@@ -17,7 +17,7 @@ router.get("/", (req: Request, res: Response) => {
     status: "running",
     endpoints: {
       health: "/health",
-      contact: "POST /contact",
+      blog: "/blog",
     },
   })
 })
@@ -39,8 +39,8 @@ router.get("/health", (req: Request, res: Response) => {
 })
 
 /**
- * Contact Routes
+ * Blog Routes
  */
-router.use("/contact", contactRoutes)
+router.use("/blog", blogRoutes)
 
 export default router
