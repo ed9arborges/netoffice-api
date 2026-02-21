@@ -65,8 +65,27 @@ export async function getPostById(id: string) {
  * Create new post
  */
 export async function createPost(data: CreatePostInput) {
+   // Generate base slug from title
+  let slug = data.title
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+
+  // Check if slug already exists
+  let exists = await prisma.post.findUnique({ where: { slug } })
+  
+  // If exists, add numeric suffix
+  let counter = 1
+  while (exists) {
+    slug = `${slug}-${counter}`
+    exists = await prisma.post.findUnique({ where: { slug } })
+    counter++
+  }
+
+  // Create post with guaranteed unique slug
   const post = await prisma.post.create({
-    data,
+    data: { ...data, slug }
   })
 
   return post
