@@ -14,13 +14,16 @@ const PORT = process.env.PORT || 3001
  * CORS Configuration
  * Allows requests from the frontend specified in FRONTEND_URL
  */
-const allowedOrigin = process.env.FRONTEND_URL || "http://localhost:3000"
+const allowedOrigins = [
+  process.env.FRONTEND_URL || "http://localhost:3000",
+  process.env.FRONTEND_ADMIN_URL || "http://localhost:3002",
+]
 
 const corsOptions = {
-  origin: allowedOrigin,
+  origin: allowedOrigins,
   credentials: true,
-  methods: ["GET", "POST", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "browserrefreshed"],
   optionsSuccessStatus: 204,
 }
 
@@ -80,6 +83,6 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 app.listen(PORT, () => {
   console.log(`🚀 API server running on port ${PORT}`)
   console.log(`📧 Email service configured`)
-  console.log(`🌐 CORS enabled for: ${allowedOrigin}`)
+  console.log(`🌐 CORS enabled for: ${allowedOrigins}`)
   console.log(`📝 NODE_ENV: ${process.env.NODE_ENV || "not set"}`)
 })

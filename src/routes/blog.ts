@@ -23,10 +23,7 @@ const router = Router()
 router.get("/posts", async (req: Request, res: Response) => {
   try {
     // Validate query params (skip, take, published)
-    const query = listPostsQuerySchema.parse({
-      ...req.query,
-      published: req.query.published !== undefined ? req.query.published : true,
-    })
+    const query = listPostsQuerySchema.parse(req.query)
 
     // Fetch posts from database via service
     const result = await getPosts(query)
@@ -110,13 +107,13 @@ router.post("/posts", async (req: Request, res: Response) => {
  * PUT /blog/posts/:id
  * Update post (admin only - future: auth required)
  */
-router.put('/posts/:id', async (req: Request, res: Response) => {
+router.put("/posts/:id", async (req: Request, res: Response) => {
   try {
     // Extract ID from URL params
     const { id } = req.params
     // Validate request body
     const data = updatePostSchema.parse(req.body)
-    
+
     // Update post in database
     const post = await updatePost(id, data)
 
@@ -128,11 +125,10 @@ router.put('/posts/:id', async (req: Request, res: Response) => {
     }
 
     res.json(response)
-
   } catch (error: any) {
     res.status(400).json({
       success: false,
-      message: error.message || 'Failed to update post',
+      message: error.message || "Failed to update post",
     })
   }
 })
@@ -141,7 +137,7 @@ router.put('/posts/:id', async (req: Request, res: Response) => {
  * DELETE /blog/posts/:id
  * Delete post (admin only - future: auth required)
  */
-router.delete('/posts/:id', async (req: Request, res: Response) => {
+router.delete("/posts/:id", async (req: Request, res: Response) => {
   try {
     // extract ID
     const { id } = req.params
@@ -153,11 +149,10 @@ router.delete('/posts/:id', async (req: Request, res: Response) => {
       message: "Post deleted successfully",
     }
     res.json(response)
-    
   } catch (error: any) {
     res.status(404).json({
       success: false,
-      message: error.message || 'Failed to delete post',
+      message: error.message || "Failed to delete post",
     })
   }
 })
