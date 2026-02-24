@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express"
 import { ApiResponse } from "../types/index.js"
+import categoriesRouter from "./categories.js"
 
 import {
   createPostSchema,
@@ -156,5 +157,8 @@ router.delete("/posts/:id", async (req: Request, res: Response) => {
     })
   }
 })
+
+// Mount categories routes
+router.use(categoriesRouter)
 
 export default router
