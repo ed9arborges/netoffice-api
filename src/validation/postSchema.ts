@@ -23,9 +23,12 @@ export const updatePostSchema = createPostSchema.partial()
  * Query params validation for list endpoint
  */
 export const listPostsQuerySchema = z.object({
+  page: z.coerce.number().min(1).default(1),
+  limit: z.coerce.number().min(1).max(100).default(10),
   skip: z.coerce.number().min(0).default(0),
   take: z.coerce.number().min(1).max(100).default(10),
   published: z.coerce.boolean().optional(),
+  featured: z.coerce.boolean().optional(),
 })
 
 export type CreatePostInput = z.infer<typeof createPostSchema>
