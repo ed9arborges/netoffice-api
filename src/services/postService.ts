@@ -9,20 +9,33 @@ import {
  * Get all posts with pagination
  */
 export async function getPosts(query: ListPostsQuery) {
-  const { skip, take, published } = query
-  const whereClause = published !== undefined ? { published } : {}
+  const { page = 1, limit = 10, skip, take, published, featured } = query
+
+  const resolvedTake = take ?? limit
+  const resolvedSkip = skip ?? (page - 1) * resolvedTake
+
+  const whereClause = {
+    ...(published !== undefined ? { published } : {}),
+    ...(featured !== undefined ? { featured } : {}),
+  }
 
   const [posts, total] = await Promise.all([
     prisma.post.findMany({
       where: whereClause,
-      skip,
-      take,
+      skip: resolvedSkip,
+      take: resolvedTake,
       orderBy: { createdAt: "desc" },
     }),
     prisma.post.count({ where: whereClause }),
   ])
 
-  return { posts, total, page: Math.floor(skip / take) + 1 }
+  return {
+    posts,
+    total,
+    page: Math.floor(resolvedSkip / resolvedTake) + 1,
+    limit: resolvedTake,
+    totalPages: Math.ceil(total / resolvedTake),
+  }
 }
 
 /**
@@ -65,16 +78,16 @@ export async function getPostById(id: string) {
  * Create new post
  */
 export async function createPost(data: CreatePostInput) {
-   // Generate base slug from title
+  // Generate base slug from title
   let slug = data.title
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/\s+/g, '-')
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
 
   // Check if slug already exists
   let exists = await prisma.post.findUnique({ where: { slug } })
-  
+
   // If exists, add numeric suffix
   let counter = 1
   while (exists) {
@@ -85,7 +98,7 @@ export async function createPost(data: CreatePostInput) {
 
   // Create post with guaranteed unique slug
   const post = await prisma.post.create({
-    data: { ...data, slug }
+    data: { ...data, slug },
   })
 
   return post
