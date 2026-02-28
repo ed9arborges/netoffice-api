@@ -29,6 +29,7 @@ export const listPostsQuerySchema = z.object({
   take: z.coerce.number().min(1).max(100).default(10).optional(),
   published: z.coerce.boolean().optional(),
   featured: z.coerce.boolean().optional(),
+  category: z.string().trim().min(1).optional(),
 })
 
 export type CreatePostInput = z.infer<typeof createPostSchema>

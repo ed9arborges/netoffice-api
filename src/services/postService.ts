@@ -9,7 +9,7 @@ import {
  * Get all posts with pagination
  */
 export async function getPosts(query: ListPostsQuery) {
-  const { page = 1, limit = 10, skip, take, published, featured } = query
+  const { page = 1, limit = 10, skip, take, published, featured, category } = query
 
   const resolvedTake = take ?? limit
   const resolvedSkip = skip ?? (page - 1) * resolvedTake
@@ -17,6 +17,7 @@ export async function getPosts(query: ListPostsQuery) {
   const whereClause = {
     ...(published !== undefined ? { published } : {}),
     ...(featured !== undefined ? { featured } : {}),
+    ...(category ? { category } : {}),
   }
 
   const [posts, total] = await Promise.all([
