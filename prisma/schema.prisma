@@ -27,5 +27,8 @@ model Post {
 model Category {
   id        String   @id @default(cuid())
   name      String   @unique
+  isSystem  Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([isSystem])
 }
