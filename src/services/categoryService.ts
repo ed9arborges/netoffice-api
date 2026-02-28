@@ -23,6 +23,17 @@ export async function createCategory(name: string) {
  * Delete category by ID
  */
 export async function deleteCategory(id: string) {
+  const category = await prisma.category.findUnique({
+    where: { id },
+    select: { id: true, isSystem: true },
+  })
+
+  if (!category) {
+    throw new Error("Category not found")
+  }
+  if (category.isSystem) {
+    throw new Error("Cannot delete system category")
+  }
   return prisma.category.delete({
     where: { id },
   })
