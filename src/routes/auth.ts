@@ -1,4 +1,6 @@
 import { Router, type Request, type Response } from "express"
+import bcrypt from "bcrypt"
+import { prisma } from "../lib/prisma.js"
 import cookieParser from "cookie-parser"
 import {
   signAccessToken,
@@ -30,31 +32,34 @@ const refreshCookieOptions = {
 
 /**
  * POST /auth/login
- * Temporary admin login bootstrap (replace with DB/OAuth later)
  */
-router.post("/login", (req: Request, res: Response) => {
+router.post("/login", async (req: Request, res: Response) => {
   const { email, password } = req.body as { email?: string; password?: string }
 
-  const adminEmail = process.env.ADMIN_EMAIL
-  const adminPassword = process.env.ADMIN_PASSWORD
-
-  if (!adminEmail || !adminPassword) {
-    res.status(500).json({
-      success: false,
-      message: "Admin credentials are not configured",
-    })
+  if (!email || !password) {
+    res.status(400).json({ success: false, message: "Email and password are required" })
     return
   }
 
-  if (email !== adminEmail || password !== adminPassword) {
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+  })
+
+  if (!user || !user.active || user.role !== "admin" || !user.passwordHash) {
+    res.status(401).json({ success: false, message: "Invalid credentials" })
+    return
+  }
+
+  const isValidPassword = await bcrypt.compare(password, user.passwordHash)
+  if (!isValidPassword) {
     res.status(401).json({ success: false, message: "Invalid credentials" })
     return
   }
 
   const payload: JwtPayload = {
-    sub: "admin-bootstrap",
-    role: "admin",
-    email: adminEmail,
+    sub: user.id,
+    role: user.role,
+    email: user.email,
   }
 
   const accessToken = signAccessToken(payload)
@@ -66,7 +71,7 @@ router.post("/login", (req: Request, res: Response) => {
   res.json({
     success: true,
     message: "Logged in successfully",
-    data: { role: "admin", email: adminEmail },
+    data: { role: user.role, email: user.email },
   })
 })
 
