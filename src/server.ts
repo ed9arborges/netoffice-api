@@ -1,5 +1,7 @@
 import express, { Express, Request, Response, NextFunction } from "express"
 import cors from "cors"
+import cookieParser from "cookie-parser"
+import authRouter from "./routes/auth.js"
 import dotenv from "dotenv"
 import routes from "./routes/index.js"
 import { ApiResponse } from "./types/index.js"
@@ -32,6 +34,8 @@ app.use(cors(corsOptions))
 // Explicit OPTIONS handler for all routes
 app.options("*", cors(corsOptions))
 
+app.use(cookieParser())
+
 /**
  * Middleware for JSON and URL-encoded parsing
  */
@@ -42,6 +46,7 @@ app.use(express.urlencoded({ extended: true }))
  * Mount all API routes
  */
 app.use("/", routes)
+app.use("/auth", authRouter)
 
 /**
  * 404 Handler
