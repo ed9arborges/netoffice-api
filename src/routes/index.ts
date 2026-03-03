@@ -33,7 +33,10 @@ router.get("/health", (req: Request, res: Response) => {
   res.json({
     status: "ok",
     message: "API is running",
-    corsOrigin: process.env.FRONTEND_URL || "http://localhost:3000",
+    corsOrigin: {
+      frontend: process.env.FRONTEND_URL || null,
+      admin: process.env.FRONTEND_ADMIN_URL || null,
+    },
     nodeEnv: process.env.NODE_ENV || "development",
   })
 })
