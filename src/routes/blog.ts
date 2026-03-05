@@ -1,6 +1,13 @@
 import { Router, Request, Response } from "express"
 import { ApiResponse } from "../types/index.js"
 import categoriesRouter from "./categories.js"
+import { createCommentSchema } from "../validation/commentSchema.js"
+import {
+  getApprovedCommentsByPostSlug,
+  createCommentForPostSlug,
+  listCommentsForAdmin,
+  updateCommentStatusForAdmin,
+} from "../services/commentService.js"
 
 import {
   createPostSchema,
@@ -74,6 +81,157 @@ router.get("/posts/:slug", async (req: Request, res: Response) => {
     })
   }
 })
+
+/**
+ * GET /blog/posts/:slug/comments
+ * List approved comments for a post (public endpoint)
+ */
+router.get("/posts/:slug/comments", async (req: Request, res: Response) => {
+  try {
+    const { slug } = req.params
+
+    const comments = await getApprovedCommentsByPostSlug(slug)
+
+    const response: ApiResponse = {
+      success: true,
+      message: "Comments retrieved successfully",
+      data: comments,
+    }
+
+    res.json(response)
+  } catch (error: any) {
+    res.status(404).json({
+      success: false,
+      message: error.message || "Failed to retrieve comments",
+    })
+  }
+})
+
+/**
+ * POST /blog/posts/:slug/comments
+ * Create a new comment for a post (public endpoint, starts as pending)
+ */
+router.post("/posts/:slug/comments", async (req: Request, res: Response) => {
+  try {
+    const { slug } = req.params
+
+    // Validate request body
+    const data = createCommentSchema.parse(req.body)
+
+    // Create comment (will be pending by default)
+    const comment = await createCommentForPostSlug(slug, data)
+
+    const response: ApiResponse = {
+      success: true,
+      message: "Comment submitted successfully and is pending approval",
+      data: {
+        id: comment.id,
+        name: comment.name,
+        content: comment.content,
+        status: comment.status,
+        createdAt: comment.createdAt,
+      },
+    }
+
+    res.status(201).json(response)
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Failed to submit comment",
+    })
+  }
+})
+
+/**
+ * GET /blog/admin/comments
+ * List comments for admin with optional filters
+ * Query params:
+ *  - status: pending | approved | rejected (optional)
+ *  - postId: string (optional)
+ */
+router.get("/admin/comments", async (req: Request, res: Response) => {
+  try {
+    const { status, postId } = req.query
+
+    const comments = await listCommentsForAdmin({
+      status:
+        typeof status === "string" &&
+        ["pending", "approved", "rejected"].includes(status)
+          ? (status as "pending" | "approved" | "rejected")
+          : undefined,
+      postId: typeof postId === "string" ? postId : undefined,
+    })
+
+    const response: ApiResponse = {
+      success: true,
+      message: "Comments retrieved successfully",
+      data: comments,
+    }
+
+    res.json(response)
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message || "Failed to retrieve comments",
+    })
+  }
+})
+
+/**
+ * PATCH /blog/admin/comments/:id/approve
+ * Approve a comment
+ */
+router.patch(
+  "/admin/comments/:id/approve",
+  async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params
+
+      const comment = await updateCommentStatusForAdmin(id, "approved")
+
+      const response: ApiResponse = {
+        success: true,
+        message: "Comment approved successfully",
+        data: comment,
+      }
+
+      res.json(response)
+    } catch (error: any) {
+      res.status(400).json({
+        success: false,
+        message: error.message || "Failed to approve comment",
+      })
+    }
+  }
+)
+
+/**
+ * PATCH /blog/admin/comments/:id/reject
+ * Reject a comment
+ */
+router.patch(
+  "/admin/comments/:id/reject",
+  async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params
+
+      const comment = await updateCommentStatusForAdmin(id, "rejected")
+
+      const response: ApiResponse = {
+        success: true,
+        message: "Comment rejected successfully",
+        data: comment,
+      }
+
+      res.json(response)
+    } catch (error: any) {
+      res.status(400).json({
+        success: false,
+        message: error.message || "Failed to reject comment",
+      })
+    }
+  }
+)
 
 /**
  * POST /blog/posts
