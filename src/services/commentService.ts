@@ -72,6 +72,9 @@ export async function listCommentsForAdmin(options: {
   const comments = await prisma.comment.findMany({
     where,
     orderBy: { createdAt: "desc" },
+    include: {
+      post: { select: { title: true, slug: true } },
+    },
   })
 
   return comments

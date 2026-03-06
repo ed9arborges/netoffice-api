@@ -22,6 +22,8 @@ import {
   deletePost,
 } from "../services/postService.js"
 
+import { requireAdminAuth } from "../middleware/requireAdminAuth.js"
+
 const router = Router()
 
 /**
@@ -149,7 +151,7 @@ router.post("/posts/:slug/comments", async (req: Request, res: Response) => {
  *  - status: pending | approved | rejected (optional)
  *  - postId: string (optional)
  */
-router.get("/admin/comments", async (req: Request, res: Response) => {
+router.get("/admin/comments", requireAdminAuth, async (req: Request, res: Response) => {
   try {
     const { status, postId } = req.query
 
@@ -183,6 +185,7 @@ router.get("/admin/comments", async (req: Request, res: Response) => {
  */
 router.patch(
   "/admin/comments/:id/approve",
+  requireAdminAuth,
   async (req: Request, res: Response) => {
     try {
       const { id } = req.params
@@ -211,6 +214,7 @@ router.patch(
  */
 router.patch(
   "/admin/comments/:id/reject",
+  requireAdminAuth,
   async (req: Request, res: Response) => {
     try {
       const { id } = req.params
@@ -237,7 +241,7 @@ router.patch(
  * POST /blog/posts
  * Create new post (admin only - future: auth required)
  */
-router.post("/posts", async (req: Request, res: Response) => {
+router.post("/posts", requireAdminAuth, async (req: Request, res: Response) => {
   try {
     // Validate request body
     const data = createPostSchema.parse(req.body)
@@ -266,7 +270,7 @@ router.post("/posts", async (req: Request, res: Response) => {
  * PUT /blog/posts/:id
  * Update post (admin only - future: auth required)
  */
-router.put("/posts/:id", async (req: Request, res: Response) => {
+router.put("/posts/:id", requireAdminAuth, async (req: Request, res: Response) => {
   try {
     // Extract ID from URL params
     const { id } = req.params
@@ -296,7 +300,7 @@ router.put("/posts/:id", async (req: Request, res: Response) => {
  * DELETE /blog/posts/:id
  * Delete post (admin only - future: auth required)
  */
-router.delete("/posts/:id", async (req: Request, res: Response) => {
+router.delete("/posts/:id", requireAdminAuth, async (req: Request, res: Response) => {
   try {
     // extract ID
     const { id } = req.params
