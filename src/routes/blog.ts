@@ -14,6 +14,8 @@ import {
   createPostSchema,
   updatePostSchema,
   listPostsQuerySchema,
+  patchPostPublishedSchema,
+  patchPostFeaturedSchema,
 } from "../validation/postSchema.js"
 import {
   getPosts,
@@ -21,6 +23,8 @@ import {
   createPost,
   updatePost,
   deletePost,
+  updatePostPublished,
+  updatePostFeatured,
 } from "../services/postService.js"
 
 import { requireAdminAuth } from "../middleware/requireAdminAuth.js"
@@ -240,7 +244,7 @@ router.patch(
 
 /**
  * POST /blog/posts
- * Create new post (admin only - future: auth required)
+ * Create new post (admin only 
  */
 router.post("/posts", requireAdminAuth, async (req: Request, res: Response) => {
   try {
@@ -269,7 +273,7 @@ router.post("/posts", requireAdminAuth, async (req: Request, res: Response) => {
 
 /**
  * PUT /blog/posts/:id
- * Update post (admin only - future: auth required)
+ * Update post (admin only )
  */
 router.put("/posts/:id", requireAdminAuth, async (req: Request, res: Response) => {
   try {
@@ -298,8 +302,60 @@ router.put("/posts/:id", requireAdminAuth, async (req: Request, res: Response) =
 })
 
 /**
+ * PATCH /blog/posts/:id/featured
+ * Update only the featured flag (admin only)
+ */
+router.patch(
+  "/posts/:id/featured",
+  requireAdminAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params
+      const body = patchPostFeaturedSchema.parse(req.body)
+      const post = await updatePostFeatured(id, body.featured)
+      return res.json({
+        success: true,
+        message: "Featured updated successfully",
+        data: post,
+      })
+    } catch (error: any) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || "Failed to update featured",
+      })
+    }
+  }
+)
+
+/**
+ * PATCH /blog/posts/:id/published
+ * Update only the published flag (admin only)
+ */
+router.patch(
+  "/posts/:id/published",
+  requireAdminAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params
+      const body = patchPostPublishedSchema.parse(req.body)
+      const post = await updatePostPublished(id, body.published)
+      return res.json({
+        success: true,
+        message: "Published updated successfully",
+        data: post,
+      })
+    } catch (error: any) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || "Failed to update published",
+      })
+    }
+  }
+)
+
+/**
  * DELETE /blog/posts/:id
- * Delete post (admin only - future: auth required)
+ * Delete post (admin only )
  */
 router.delete("/posts/:id", requireAdminAuth, async (req: Request, res: Response) => {
   try {

@@ -19,6 +19,14 @@ export const createPostSchema = z.object({
  */
 export const updatePostSchema = createPostSchema.partial()
 
+export const patchPostPublishedSchema = z.object({
+  published: z.boolean(),
+})
+
+export const patchPostFeaturedSchema = z.object({
+  featured: z.boolean(),
+})
+
 /**
  * Query params validation for list endpoint
  */

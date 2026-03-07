@@ -118,6 +118,27 @@ export async function updatePost(id: string, data: UpdatePostInput) {
 }
 
 /**
+ * Update post published status
+ */
+export async function updatePostPublished(id: string, published: boolean) {
+  const post = await prisma.post.update({
+    where: { id },
+    data: { published },
+  })
+  return post
+}
+
+/**
+ * Update post featured status
+ */
+export async function updatePostFeatured(id: string, featured: boolean) {
+  const post = await prisma.post.update({
+    where: { id },
+    data: { featured },
+  })
+  return post
+}
+/**
  * Delete post
  */
 export async function deletePost(id: string) {
