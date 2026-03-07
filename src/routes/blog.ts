@@ -7,6 +7,7 @@ import {
   createCommentForPostSlug,
   listCommentsForAdmin,
   updateCommentStatusForAdmin,
+  deleteCommentForAdmin,
 } from "../services/commentService.js"
 
 import {
@@ -319,6 +320,33 @@ router.delete("/posts/:id", requireAdminAuth, async (req: Request, res: Response
     })
   }
 })
+
+/**
+ * DELETE /blog/admin/comments/:id
+ * Delete a comment (admin only)
+ */
+router.delete(
+  "/admin/comments/:id",
+  requireAdminAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params
+      await deleteCommentForAdmin(id)
+      return res.status(204).send()
+    } catch (error: any) {
+      if (error.code === "P2025") {
+        return res.status(404).json({
+          success: false,
+          message: "Comment not found",
+        })
+      }
+      return res.status(500).json({
+        success: false,
+        message: error.message || "Failed to delete comment",
+      })
+    }
+  }
+)
 
 // Mount categories routes
 router.use(categoriesRouter)

@@ -98,9 +98,8 @@ export async function updateCommentStatusForAdmin(
 /**
  * Delete a comment (admin only)
  */
-export async function deleteCommentForAdmin(id: string) {
-  const comment = await prisma.comment.delete({
+export async function deleteCommentForAdmin(id: string): Promise<void> {
+  await prisma.comment.delete({
     where: { id },
   })
-  return comment
 }
