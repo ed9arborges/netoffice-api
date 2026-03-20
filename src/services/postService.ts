@@ -138,6 +138,24 @@ export async function updatePostFeatured(id: string, featured: boolean) {
   })
   return post
 }
+
+/**
+ * Get blog admin statistics (posts + users counts)
+ */
+export async function getBlogAdminStats() {
+  const [totalPostsCount, totalUsersCount, draftPostsCount, publishedPostsCount] = await Promise.all([
+    prisma.post.count(),
+    prisma.user.count({where: {active: true}}),
+    prisma.post.count({ where: { published: false } }),
+    prisma.post.count({ where: { published: true } }),
+  ])
+  return {
+    totalPostsCount,
+    totalUsersCount,
+    draftPostsCount,
+    publishedPostsCount,
+  }
+}
 /**
  * Delete post
  */

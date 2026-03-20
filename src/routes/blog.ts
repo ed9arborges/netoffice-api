@@ -25,6 +25,7 @@ import {
   deletePost,
   updatePostPublished,
   updatePostFeatured,
+  getBlogAdminStats,
 } from "../services/postService.js"
 
 import { requireAdminAuth } from "../middleware/requireAdminAuth.js"
@@ -352,6 +353,26 @@ router.patch(
     }
   }
 )
+
+/**
+ * GET /blog/admin/stats
+ * Returns counts for dashboard (admin only)
+ */
+router.get("/admin/stats", requireAdminAuth, async (req: Request, res: Response) => {
+  try {
+    const stats = await getBlogAdminStats()
+    return res.json({
+      success: true,
+      message: "Stats retrieved successfully",
+      data: stats,
+    })
+  } catch (error: any) {
+    return res.status(400).json({
+      success: false,
+      message: error.message || "Failed to retrieve stats",
+    })
+  }
+})
 
 /**
  * DELETE /blog/posts/:id
