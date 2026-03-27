@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express"
 import blogRoutes from "./blog.js"
+import { prisma } from "../lib/prisma.js"
 
 const router = Router()
 
@@ -39,6 +40,26 @@ router.get("/health", (req: Request, res: Response) => {
     },
     nodeEnv: process.env.NODE_ENV || "development",
   })
+})
+
+/**
+ * Deep Health Check Endpoint
+ * Verifies API + database connectivity
+ *
+ * @route GET /health/db
+ */
+router.get("/health/db", async (_req: Request, res: Response) => {
+  try {
+    // Minimal DB roundtrip. Works even when no tables are available.
+    await prisma.$queryRaw`SELECT 1`
+    res.json({ status: "ok", db: "ok" })
+  } catch (err) {
+    res.status(503).json({
+      status: "error",
+      db: "unavailable",
+      message: "Database is unavailable",
+    })
+  }
 })
 
 /**
